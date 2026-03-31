@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SBLR: Surface Backlight Rendering in Roblox Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0a0b;
+            color: #e4e4e7;
+            line-height: 1.6;
+        }
+
+        .glass-card {
+            background: rgba(23, 23, 26, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg, #60a5fa, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            background: #18181b;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            color: #f472b6;
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            background: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .lighting-preview {
+            aspect-ratio: 16/9;
+            background: linear-gradient(45deg, #1e1e2e, #0f172a);
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+        }
+
+        .fake-light {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 70%);
+            filter: blur(20px);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="mb-12 text-center">
+            <div class="inline-block px-3 py-1 mb-4 text-xs font-semibold tracking-wider text-blue-400 uppercase bg-blue-900/30 rounded-full">
+                Lighting Techniques
+            </div>
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-4 tracking-tight">
+                SBLR: <span class="gradient-text">Surface Backlight Rendering</span>
+            </h1>
+            <p class="text-lg text-zinc-400 font-medium">By <span class="text-white">Janedev</span> • March 2024</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="space-y-12">
+            <!-- Intro Section -->
+            <section class="glass-card p-6 md:p-10">
+                <h2 class="text-2xl font-bold mb-4 text-white">What is SBLR?</h2>
+                <p class="mb-6">
+                    Surface Backlight Rendering (SBLR) is a specialized lighting technique designed to bypass the traditional limitations of the Roblox voxel and ShadowMap engines. By utilizing "fake raycasting" via invisible geometry, we can simulate complex global illumination and subsurface scattering effects that normally require high-end raytracing hardware.
+                </p>
+                <div class="lighting-preview flex items-center justify-center border border-zinc-800">
+                    <div class="text-center">
+                        <div class="fake-light top-1/4 left-1/4"></div>
+                        <div class="relative z-10 p-4 border border-white/20 bg-black/40 rounded-lg">
+                            <span class="text-sm italic text-zinc-300">[Conceptual Visualization of SBLR Bounce]</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Implementation Section -->
+            <section class="space-y-8">
+                <h2 class="text-3xl font-bold text-white border-l-4 border-blue-500 pl-4">The Implementation</h2>
+                
+                <!-- Step 1 -->
+                <div class="flex items-start">
+                    <div class="step-number">1</div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-white">The "Fake" Raycast</h3>
+                        <p class="text-zinc-400 mt-2">
+                            Create a Proxy Part. This part serves as the source of your light bounce. Position it slightly behind or inside your primary model. This simulates where a light ray would "hit" and reflect back onto the surface.
+                        </p>
+                        <div class="mt-4 bg-zinc-900 p-4 rounded-lg border border-zinc-800">
+                            <code class="text-sm block text-blue-300">
+                                -- Set the part properties<br>
+                                part.Transparency = 1<br>
+                                part.CanCollide = false<br>
+                                part.CastShadow = false
+                            </code>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="flex items-start">
+                    <div class="step-number">2</div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-white">SurfaceLight Optimization</h3>
+                        <p class="text-zinc-400 mt-2">
+                            Add a <code>SurfaceLight</code> to the proxy part. To achieve the SBLR look, we need to break the standard lighting rules:
+                        </p>
+                        <ul class="list-disc list-inside mt-3 space-y-2 text-zinc-300">
+                            <li><strong class="text-white">Brightness:</strong> Crank this high (15 - 40+).</li>
+                            <li><strong class="text-white">Range:</strong> Keep this extremely low (2 - 5).</li>
+                            <li><strong class="text-white">Angle:</strong> Keep it wide (90) to simulate soft dispersion.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="flex items-start">
+                    <div class="step-number">3</div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-white">Lighting Thresholding</h3>
+                        <p class="text-zinc-400 mt-2">
+                            The secret sauce is in the global <code>Lighting</code> service. Navigate to Lighting and look for your Environment settings.
+                        </p>
+                        <div class="mt-4 bg-amber-900/10 border border-amber-500/30 p-4 rounded-lg">
+                            <p class="text-amber-200 text-sm">
+                                <strong>Pro Tip:</strong> Push the <code>EnvironmentDiffuseScale</code> and <code>EnvironmentSpecularScale</code> up, but most importantly, keep your <strong>Brightness</strong> and <strong>Threshold</strong> values high to clamp out unwanted "muddy" light.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Conclusion -->
+            <section class="glass-card p-8 border-t-4 border-purple-500">
+                <h2 class="text-2xl font-bold mb-4 text-white">Why use SBLR?</h2>
+                <p class="text-zinc-400">
+                    SBLR allows for "Bloom-bleeding" where light feels like it’s actually wrapped around objects rather than just hitting them from one side. It’s the closest we can get to Path Tracing in real-time without destroying the client's frame rate.
+                </p>
+                <div class="mt-8 pt-8 border-t border-zinc-800 flex justify-between items-center">
+                    <div class="flex space-x-4">
+                        <button class="bg-zinc-800 hover:bg-zinc-700 text-white px-4 py-2 rounded-lg transition-colors text-sm font-medium">Share Technique</button>
+                        <button class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg transition-colors text-sm font-medium">Download Preset</button>
+                    </div>
+                    <p class="text-xs text-zinc-500 uppercase tracking-widest">© 2024 Janedev Studios</p>
+                </div>
+            </section>
+        </main>
+
+        <footer class="mt-20 mb-10 text-center text-zinc-600 text-sm">
+            <p>Built for the Roblox Developer Community</p>
+        </footer>
+    </div>
+
+    <script>
+        // Simple interactivity for the light preview
+        const preview = document.querySelector('.lighting-preview');
+        const light = document.querySelector('.fake-light');
+        
+        preview.addEventListener('mousemove', (e) => {
+            const rect = preview.getBoundingClientRect();
+            const x = e.clientX - rect.left - 75;
+            const y = e.clientY - rect.top - 75;
+            light.style.transform = `translate(${x}px, ${y}px)`;
+        });
+    </script>
+</body>
+</html>
